@@ -1,0 +1,112 @@
+-- Create database
+CREATE DATABASE hospital;
+USE hospital;
+
+-- Create tables
+CREATE TABLE patients (
+    patient_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    age INT,
+    gender VARCHAR(10),
+    disease VARCHAR(100),
+    admit_date DATE,
+    discharge_date DATE
+);
+
+CREATE TABLE doctors (
+    doctor_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    specialty VARCHAR(50),
+    schedule VARCHAR(100)
+);
+
+CREATE TABLE appointments (
+    appointment_id INT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    date DATE,
+    time TIME,
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+    FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id)
+);
+
+CREATE TABLE treatments (
+    treatment_id INT PRIMARY KEY,
+    patient_id INT,
+    description TEXT,
+    cost DECIMAL(10,2),
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
+);
+
+CREATE TABLE billing (
+    bill_id INT PRIMARY KEY,
+    patient_id INT,
+    amount DECIMAL(10,2),
+    payment_status VARCHAR(20),
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
+);
+
+-- Alter tables
+ALTER TABLE patients ADD phone_number VARCHAR(15);
+ALTER TABLE billing MODIFY amount DECIMAL(12,2);
+ALTER TABLE doctors DROP COLUMN schedule;
+RENAME TABLE treatments TO patient_treatments;
+
+-- 1. INSERT: Add records into the tables
+INSERT INTO patients (patient_id, name, age, gender, disease, admit_date, discharge_date)
+VALUES
+(101, 'Amit Sharma', 45, 'Male', 'Dengue', '2025-04-01', NULL),
+(102, 'Neha Verma', 30, 'Female', 'Flu', '2025-04-05', NULL);
+
+INSERT INTO doctors (doctor_id, name, specialty)
+VALUES
+(201, 'Dr. Mehta', 'Cardiologist'),
+(202, 'Dr. Priya', 'General Physician');
+
+INSERT INTO appointments (appointment_id, patient_id, doctor_id, date, time)
+VALUES
+(301, 101, 201, '2025-04-02', '10:30:00'),
+(302, 102, 202, '2025-04-06', '09:00:00');
+
+INSERT INTO patient_treatments (treatment_id, patient_id, description, cost)
+VALUES
+(401, 101, 'IV treatment and blood test', 1500.00),
+(402, 102, 'General flu medication', 500.00);
+
+INSERT INTO billing (bill_id, patient_id, amount, payment_status)
+VALUES
+(501, 101, 1500.00, 'Paid'),
+(502, 102, 500.00, 'Unpaid');
+
+-- 2. SELECT: View data from the tables
+SELECT * FROM patients;
+SELECT * FROM doctors;
+SELECT * FROM appointments;
+SELECT * FROM patient_treatments;
+SELECT * FROM billing;
+
+-- View patient with ID 101
+SELECT * FROM patients WHERE patient_id = 101;
+
+-- View billing info for unpaid patients
+SELECT * FROM billing WHERE payment_status = 'Unpaid';
+
+-- 3. UPDATE: Modify existing records
+-- Update discharge date after treatment
+UPDATE patients
+SET discharge_date = '2025-04-10'
+WHERE patient_id = 101;
+
+-- Mark bill as paid
+UPDATE billing
+SET payment_status = 'Paid'
+WHERE bill_id = 502;
+
+-- 4. DELETE: Remove records
+-- Delete a test patient record
+DELETE FROM patients
+WHERE patient_id = 999;
+
+-- Delete a bill that was created by mistake
+DELETE FROM billing
+WHERE bill_id = 999;
